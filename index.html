@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Pairs against the clock</title>
+<meta name="claude:search" content="A matching pairs memory game, also known as Memory or Concentration. Flip round pieces to find matching coloured patterns or shapes while a bar climbs beside the board and turns red; when it reaches the top, every unmatched piece is shuffled. Number of pieces, timer length, piece shape and what to match are adjustable. Teal board, works on phone, tablet and computer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0c5a66;--well:#083f49;--ink:#fff8e8;--soft:#bfe0e0;--back:#1f93a0;--sun:#ffe08a;--clip:circle(50%)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:12px 16px;width:100%;max-width:1240px;margin:auto;flex:none}
+h1{font-size:32px;line-height:1.05;font-weight:600;margin:0;margin-right:auto}
+.stats{display:flex;gap:18px;color:var(--soft);font-variant-numeric:tabular-nums}
+.stats b{color:var(--ink);font-weight:600;font-size:20px;margin-right:4px}
+.acts{display:flex;gap:8px}
+.btn{min-height:44px;padding:0 16px;border-radius:22px;background:var(--well)}
+.btn:hover{background:#06323a}
+.main{background:var(--sun);color:#3b2600;font-weight:600}.main:hover{background:#fff0bd}
+main{flex:1;min-height:0;display:flex;gap:12px;padding:0 16px 16px;width:100%;max-width:1240px;margin:0 auto}
+#timer{flex:none;width:clamp(30px,5vw,52px);display:flex;flex-direction:column;gap:6px;text-align:center}
+#tube{flex:1;min-height:0;position:relative;overflow:hidden;border-radius:26px;background:var(--well);border:4px solid var(--well);box-shadow:inset 0 0 0 2px #ffffff26}
+#fill{position:absolute;inset:0;border-radius:20px;transform:translateY(100%);background:var(--sun)}
+#left{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2}
+#well{flex:1;position:relative;background:var(--well);border-radius:26px;overflow:hidden}
+#board{position:absolute;inset:10px}
+.pc{position:absolute;left:0;top:0;padding:0;background:none;border-radius:50%;perspective:600px;transition:transform .42s cubic-bezier(.5,0,.2,1)}
+.still .pc,.still .in{transition:none}
+.pc:focus-visible{outline-offset:-1px;z-index:2}
+.sh{position:absolute;inset:0;background:#04252b;clip-path:var(--clip);transform:translateY(5%)}
+.in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .3s}
+.up .in{transform:rotateY(180deg)}
+.f{position:absolute;inset:0;clip-path:var(--clip);-webkit-backface-visibility:hidden;backface-visibility:hidden;background:#fff}
+.f svg{position:absolute;inset:6%;width:88%;height:88%;clip-path:var(--clip);display:block}
+.bk{background:#5cc0c8}.fr{transform:rotateY(180deg)}
+@media(hover:hover){.pc:not(.up):hover .bk{background:var(--sun)}}
+.done{cursor:default}
+.done .in{transform:rotateY(180deg) scale(.86)}.done .f{opacity:.5}.done .sh{opacity:0}
+.hit .in{animation:hit .5s}
+@keyframes hit{45%{transform:rotateY(180deg) scale(1.13)}}
+#veil{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:20px;background:#083f49f2;z-index:5}
+#veil[hidden]{display:none}
+#veil h2{margin:0;font-size:36px;line-height:1.05;font-weight:600}#veil p{margin:0;max-width:34ch;color:var(--soft)}
+dialog{border:0;border-radius:26px;background:#fff8e8;color:#12353b;width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);padding:22px;overflow-y:auto;color-scheme:light}
+dialog::backdrop{background:#04252bcc}
+dialog h2{margin:0 0 14px;font-size:28px;line-height:1.05;font-weight:600}
+dialog :focus-visible{outline-color:#0c5a66}
+fieldset{border:0;padding:0;margin:0 0 18px}
+legend,.lab{display:flex;justify-content:space-between;width:100%;padding:0;margin-bottom:6px;font-weight:600}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:#0c5a66;touch-action:pan-y}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.opts label{position:relative;display:grid;justify-items:center;gap:6px;padding:10px 4px;border-radius:16px;background:#e9e3cf;cursor:pointer;text-align:center;font-size:15px}
+.opts input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opts label:has(:checked){background:#0c5a66;color:#fff}
+.opts label:has(:focus-visible){outline:3px solid #0c5a66;outline-offset:2px}
+.demo{display:flex;gap:3px}.demo svg{width:clamp(24px,7vw,40px);aspect-ratio:1;clip-path:circle(50%)}
+.sw{width:36px;height:36px;background:#1f93a0}:has(:checked)>.sw{background:var(--sun)}
+.row{display:flex;align-items:center;gap:10px;min-height:44px;margin-bottom:14px;font-weight:600}.row input{width:24px;height:24px;accent-color:#0c5a66}
+.end{display:flex;flex-wrap:wrap;gap:8px}.end .btn{flex:1 1 auto}.end .main{background:#0c5a66;color:#fff}.end .main:hover{background:#083f49}.end #close{background:#e9e3cf}
+.note{margin:0 0 12px;font-size:15px;font-weight:400}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:700px){dialog{padding:16px}dialog h2{margin-bottom:8px}fieldset{margin-bottom:10px}.row{margin-bottom:4px}.note{margin-bottom:8px}h1{font-size:26px}header{padding:10px 12px;gap:6px 12px}.stats{order:3;width:100%;justify-content:space-between}main{padding:0 10px 10px;gap:8px}.btn{padding:0 13px}#board{inset:6px}#well{border-radius:20px}}
+@media(max-height:480px){h1{display:none}header{padding:6px 12px}.stats{order:0;width:auto;margin-right:auto}main{padding-bottom:6px}#veil{gap:8px}}
+@media(prefers-reduced-motion:reduce){.pc,.in{transition:none}.hit .in{animation:none}}
+</style></head><body>
+<header>
+<h1>Pairs</h1>
+<div class="stats"><span><b id="sPairs">0/0</b>pairs</span><span><b id="sMoves">0</b>moves</span><span><b id="sShuf">0</b>shuffles</span></div>
+<div class="acts"><button class="btn" id="pause">Pause</button><button class="btn" id="open">Options</button><button class="btn main" id="fresh">New game</button></div>
+</header>
+<main>
+<div id="timer"><div id="tube" role="img" aria-label="Shuffle timer. The bar rises; at the top, unmatched pieces are shuffled."><div id="fill"></div></div><div id="left">0</div></div>
+<div id="well"><div id="board"></div><div id="veil" hidden><h2 id="vT"></h2><p id="vP"></p><button class="btn main" id="vB"></button></div></div>
+</main>
+<div class="vh" id="say" aria-live="polite"></div>
+<dialog id="dlg" aria-labelledby="dT"><h2 id="dT">Options</h2>
+<fieldset><legend>What to match</legend><div class="opts" id="oSet"></div></fieldset>
+<div class="lab"><label for="oCount">Number of pieces</label><span id="nCount"></span></div><input type="range" id="oCount" min="8" max="48" step="2">
+<div class="lab" style="margin-top:10px"><label for="oTime">Time until shuffle</label><span id="nTime"></span></div><input type="range" id="oTime" min="5" max="120" step="5">
+<fieldset style="margin-top:12px"><legend>Piece shape</legend><div class="opts four" id="oShape"></div></fieldset>
+<label class="row"><input type="checkbox" id="oSound">Sound</label>
+<p class="note" id="note"></p>
+<div class="end"><button class="btn" id="close">Back to game</button><button class="btn main" id="start">Start new game</button></div>
+</dialog>
+<script>
+{
+const $=i=>document.getElementById(i),R=n=>Array.from({length:n},(_,i)=>i),calm=matchMedia('(prefers-reduced-motion:reduce)');
+/* ---------- Faces: every drawing fills a 100x100 square; a = main colour, b = ground ---------- */
+const INK=[['#d7263d','#ffd9d0'],['#1f5fd6','#cfe3ff'],['#ef7407','#fff0bf'],['#7b2fbe','#ecd5ff'],['#178a45','#d6f5c9'],['#e0328c','#ffe0f0'],['#1c2a6b','#ffd23f'],['#7a3e1d','#ffd3a0'],['#078a95','#ffffff'],['#26262b','#ff9a78']];
+const pt=(r,d)=>[50+r*Math.cos(d*Math.PI/180),50+r*Math.sin(d*Math.PI/180)].map(v=>v.toFixed(1)).join(' ');
+const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,B=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`;
+const P=(d,f)=>`<path d="${d}" fill="${f}"/>`,L=(d,s,w)=>`<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const G=(n,f)=>R(n*n).map(i=>f(i%n,i/n|0)).join(''),wedge=(d,w)=>`M50 50L${pt(80,d)}L${pt(80,d+w)}Z`;
+const poly=(n,r,q,o=-90)=>'M'+R(n*2).map(i=>pt(i%2?q:r,o+i*180/n)).join('L')+'Z';
+const PATTERNS=[
+['stripes',a=>R(4).map(i=>B(6+i*25,0,13,100,a)).join('')],
+['dots',a=>G(4,(x,y)=>C(12.5+x*25,12.5+y*25,8.5,a))],
+['rings',a=>[46,30,14].map(r=>`<circle cx="50" cy="50" r="${r}" fill="none" stroke="${a}" stroke-width="8"/>`).join('')],
+['checkers',a=>G(4,(x,y)=>(x+y)%2?'':B(x*25,y*25,25,25,a))],
+['zigzags',a=>R(4).map(i=>L(`M-5 ${15+i*27}L12 ${i*27}L31 ${15+i*27}L50 ${i*27}L69 ${15+i*27}L88 ${i*27}L107 ${15+i*27}`,a,9)).join('')],
+['waves',a=>R(4).map(i=>L(`M-10 ${14+i*25}q15 -18 30 0t30 0t30 0t30 0`,a,8)).join('')],
+['sunburst',a=>R(8).map(i=>P(wedge(i*45,22.5),a)).join('')],
+['halves',a=>B(0,0,50,100,a)+C(25,50,11,'#fff')+C(75,50,11,a)],
+['quarters',a=>B(0,0,50,50,a)+B(50,50,50,50,a)],
+['tartan',a=>R(3).map(i=>`<g opacity=".6">${B(10+i*31,0,17,100,a)+B(0,10+i*31,100,17,a)}</g>`).join('')],
+['triangles',a=>G(4,(x,y)=>P(`M${x*25} ${y*25+25}h25l-12.5 -25z`,a))],
+['scales',(a,b)=>R(6).reverse().map(y=>R(5).map(x=>`<circle cx="${x*28-(y%2?14:0)}" cy="${y*18}" r="15" fill="${b}" stroke="${a}" stroke-width="5"/>`).join('')).join('')],
+['spiral',a=>L('M'+R(75).map(i=>pt(2+i*.62,i*15)).join('L'),a,8)],
+['pinwheel',a=>R(6).map(i=>`<path d="M50 50Q${pt(34,i*60-28)} ${pt(75,i*60)}L${pt(75,i*60+32)}Q${pt(34,i*60+4)} 50 50Z" fill="${a}"/>`).join('')],
+['cross',(a,b)=>B(33,0,34,100,a)+B(0,33,100,34,a)+C(50,50,10,b)],
+['diamonds',a=>G(3,(x,y)=>P(`M${17+x*33} ${y*33+1}l12 16l-12 16l-12 -16z`,a))],
+['petals',(a,b)=>R(8).map(i=>`<ellipse cx="50" cy="24" rx="9" ry="20" fill="${a}" transform="rotate(${i*45} 50 50)"/>`).join('')+C(50,50,9,a)],
+['diagonal bands',a=>L('M-10 40L40 -10M-10 90L90 -10M10 110L110 10M60 110L110 60',a,15)],
+['bricks',a=>R(5).map(y=>R(4).map(x=>B(x*36-(y%2?18:0)+2,y*20+2,32,16,a)).join('')).join('')],
+['nested squares',(a,b)=>B(8,8,84,84,a)+B(22,22,56,56,b)+B(36,36,28,28,a)],
+['horizon',(a,b)=>B(0,54,100,46,a)+C(50,42,21,a)+B(0,66,100,6,b)+B(0,80,100,6,b)],
+['bullseye',(a,b)=>C(50,50,60,a)+C(50,50,33,b)+C(50,50,18,a)],
+['starfield',a=>[[27,28],[72,24],[50,54],[22,74],[78,76]].map(p=>`<path d="${poly(5,17,7)}" fill="${a}" transform="translate(${p[0]-50} ${p[1]-50})"/>`).join('')],
+['swirl',(a,b)=>P('M50 0A50 50 0 0 1 50 100A25 25 0 0 1 50 50A25 25 0 0 0 50 0Z',a)+B(75,0,25,100,a).replace('x="75"','x="98"')+C(50,25,8,a)+C(50,75,8,b)]
+];
+const SHAPES=[
+['star',a=>P(poly(5,42,18),a)],
+['heart',a=>P('M50 85C14 60 12 42 15 31C20 14 42 13 50 32C58 13 80 14 85 31C88 42 86 60 50 85Z',a)],
+['triangle',a=>P('M50 13L88 78H12Z',a)],
+['square',a=>B(23,23,54,54,a)],
+['diamond',a=>P('M50 8L80 50L50 92L20 50Z',a)],
+['moon',a=>P('M60 13A38 38 0 1 0 87 62A31 31 0 0 1 60 13Z',a)],
+['plus',a=>P('M37 15H63V37H85V63H63V85H37V63H15V37H37Z',a)],
+['drop',a=>P('M50 9C64 34 78 46 78 62A28 28 0 0 1 22 62C22 46 36 34 50 9Z',a)],
+['cloud',a=>C(30,58,17,a)+C(50,44,22,a)+C(72,57,18,a)+B(30,54,42,21,a)],
+['lightning',a=>P('M60 8L22 56H46L38 92L78 42H54Z',a)],
+['flower',(a,b)=>R(6).map(i=>`<circle cx="50" cy="26" r="15" fill="${a}" transform="rotate(${i*60} 50 50)"/>`).join('')+C(50,50,13,b)+C(50,50,8,a)],
+['arrow',a=>P('M50 11L84 48H63V88H37V48H16Z',a)],
+['leaf',(a,b)=>P('M19 81C12 36 40 17 83 17C87 62 62 89 19 81Z',a)+L('M27 73L66 34',b,5)],
+['fish',(a,b)=>`<ellipse cx="42" cy="50" rx="31" ry="21" fill="${a}"/>`+P('M64 50L90 28V72Z',a)+C(27,45,4.5,b)],
+['house',(a,b)=>P('M50 13L88 47H78V84H22V47H12Z',a)+B(42,58,16,26,b)],
+['mushroom',(a,b)=>P('M12 54C12 6 88 6 88 54Z',a)+P('M39 58H61L65 87H35Z',a)+C(37,37,7,b)+C(60,31,6,b)+C(70,45,4,b)],
+['sun',(a,b)=>P(poly(12,42,29),a)+C(50,50,22,b)+C(50,50,16,a)],
+['bell',a=>P('M50 13C72 13 74 34 75 52L86 72H14L25 52C26 34 28 13 50 13Z',a)+C(50,80,9,a)],
+['crown',(a,b)=>P('M14 78V29L33 47L50 19L67 47L86 29V78Z',a)+B(14,64,72,5,b)],
+['anchor',a=>L('M50 32V86M32 42H68M17 58C19 78 34 86 50 86C66 86 81 78 83 58',a,9)+`<circle cx="50" cy="22" r="9" fill="none" stroke="${a}" stroke-width="7"/>`],
+['clover',a=>C(50,29,18,a)+C(31,54,18,a)+C(69,54,18,a)+C(50,47,10,a)+L('M50 50C50 72 54 80 60 88',a,7)],
+['butterfly',(a,b)=>`<g fill="${a}"><ellipse cx="29" cy="36" rx="20" ry="18"/><ellipse cx="71" cy="36" rx="20" ry="18"/><ellipse cx="34" cy="66" rx="14" ry="15"/><ellipse cx="66" cy="66" rx="14" ry="15"/></g>`+L('M50 28V78',b,11)+L('M50 28V78M50 28L41 15M50 28L59 15',a,5)],
+['umbrella',a=>P('M10 53C12 4 88 4 90 53Q77 42 63 53Q50 42 37 53Q23 42 10 53Z',a)+L('M50 48V78C50 92 32 90 33 78',a,7)],
+['boat',a=>P('M12 64H88L74 86H26Z',a)+P('M47 10V57H16Z',a)+P('M54 22V57H80Z',a)],
+['apple',a=>P('M50 34C70 20 88 34 84 57C81 77 65 93 50 84C35 93 19 77 16 57C12 34 30 20 50 34Z',a)+L('M50 32C50 22 54 15 62 11',a,6)],
+['cat',(a,b)=>P('M19 14L41 27H59L81 14V55C81 96 19 96 19 55Z',a)+C(37,51,5,b)+C(63,51,5,b)+P('M44 64H56L50 71Z',b)],
+['key',(a,b)=>C(30,50,20,a)+C(30,50,8,b)+P('M46 44H90V66H80V56H72V64H62V56H46Z',a)]
+];
+const FACES=[...PATTERNS,...SHAPES],NP=PATTERNS.length,POOL={patterns:R(NP),shapes:R(SHAPES.length).map(i=>i+NP),both:R(FACES.length)};
+const face=i=>{const[a,b]=INK[(i<NP?i:i-NP+3)%INK.length];return`<svg viewBox="0 0 100 100" aria-hidden="true">${B(0,0,100,100,b)}${FACES[i][1](a,b)}</svg>`};
+const BACK=`<svg viewBox="0 0 100 100" aria-hidden="true">${B(0,0,100,100,'#1f93a0')}${R(8).map(i=>`<ellipse cx="50" cy="31" rx="7" ry="13" fill="#7fd3d8" transform="rotate(${i*45} 50 50)"/>`).join('')}${C(50,50,6,'#ffe08a')}</svg>`;
+const CLIPS={round:'circle(50%)',square:'inset(4% round 20%)',hexagon:'polygon(50% 0,94% 25%,94% 75%,50% 100%,6% 75%,6% 25%)',
+flower:'polygon('+R(96).map(i=>{const t=i/96*2*Math.PI,r=42+8*Math.abs(Math.cos(4*t));return`${(50+r*Math.cos(t)).toFixed(1)}% ${(50+r*Math.sin(t)).toFixed(1)}%`}).join()+')'};
+/* ---------- Saved options ---------- */
+const load=(k,d)=>{try{return{...d,...JSON.parse(localStorage.getItem(k))}}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const O=load('pairs-options',{set:'patterns',count:24,time:30,shape:'round',sound:true}),best=load('pairs-best',{});
+/* ---------- Game ---------- */
+let S,els=[],paused=false,busy=false,run=0,missT=0,ac;
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const say=t=>$('say').textContent=t,wait=ms=>new Promise(r=>setTimeout(r,ms));
+function tone(...n){if(!O.sound)return;try{ac??=new AudioContext();if(ac.state=='suspended')ac.resume();n.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.09;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.22)})}catch{}}
+function deal(){
+ const f=mix([...POOL[O.set]]).slice(0,O.count/2),pos=mix(R(O.count));
+ begin({set:O.set,time:O.time,cards:[...f,...f].map((f,i)=>({f,pos:pos[i],up:false,done:false})),moves:0,shuffles:0,used:0,secs:0,on:false});
+}
+function begin(s){
+ run++;clearTimeout(missT);S=s;busy=paused=false;
+ S.cards.sort((a,b)=>a.pos-b.pos);
+ $('board').innerHTML=S.cards.map((c,i)=>`<button class="pc" data-i="${i}"><span class="sh"></span><span class="in"><span class="f bk">${BACK}</span><span class="f fr">${face(c.f)}</span></span></button>`).join('');
+ els=[...$('board').children];place(true);draw();
+}
+function grid(){
+ const W=$('board').clientWidth,H=$('board').clientHeight,n=S.cards.length;let g={v:-1};
+ for(let c=1;c<=n;c++){const r=Math.ceil(n/c),s=Math.min(W/c,H/r,190),v=s*(1-.12*(c*r-n)/c);if(v>g.v)g={v,c,r,s}}
+ return{...g,W,H,n};
+}
+function place(still,pile){
+ const g=grid(),d=g.s*.9;if(still)$('board').classList.add('still');
+ S.cards.forEach((c,i)=>{const y=c.pos/g.c|0,x=c.pos%g.c,inRow=y==g.r-1?g.n-y*g.c:g.c,e=els[i];
+  let X=g.W/2+(x-inRow/2)*g.s,Y=g.H/2+(y-g.r/2)*g.s;
+  if(pile&&!c.done){X=g.W/2-g.s/2+(i%5-2)*2;Y=g.H/2-g.s/2+(i%3-1)*2}
+  e.style.width=e.style.height=d+'px';e.style.transform=`translate(${X+(g.s-d)/2}px,${Y+(g.s-d)/2}px)`;e.style.zIndex=pile&&!c.done?1:''});
+ if(still){$('board').offsetWidth;$('board').classList.remove('still')}
+}
+const pairs=()=>S.cards.filter(c=>c.done).length/2,won=()=>S.cards.every(c=>c.done);
+function draw(){
+ const c=grid().c;
+ S.cards.forEach((k,i)=>{const e=els[i];e.classList.toggle('up',k.up||k.done);e.classList.toggle('done',k.done);
+  e.setAttribute('aria-label',`Row ${(k.pos/c|0)+1}, column ${k.pos%c+1}: ${k.done?FACES[k.f][0]+', matched':k.up?FACES[k.f][0]:'face down'}`)});
+ $('sPairs').textContent=pairs()+'/'+S.cards.length/2;$('sMoves').textContent=S.moves;$('sShuf').textContent=S.shuffles;
+ veil();bar();
+}
+function veil(){
+ const w=won();$('veil').hidden=!(w||paused);$('board').inert=w||paused;$('pause').textContent=paused?'Resume':'Pause';$('pause').disabled=w;$('pause').style.opacity=w?.5:1;
+ if(w){const s=Math.round(S.secs),t=(s/60|0)+':'+String(s%60).padStart(2,'0');$('vT').textContent='All pairs found';
+  $('vP').textContent=`${S.moves} moves, ${S.shuffles} ${S.shuffles==1?'shuffle':'shuffles'}, ${t}. ${S.record?'Your best yet with these options.':`Your best with these options is ${best[S.key]} moves.`}`;$('vB').textContent='Play again'}
+ else if(paused){$('vT').textContent='Paused';$('vP').textContent='The timer is stopped and the pieces are covered.';$('vB').textContent='Resume'}
+}
+const HOT=[[255,224,138],[255,146,46],[226,12,36]];
+function bar(){
+ const p=Math.min(1,S.used/S.time),k=p<.5?0:1,q=p*2-k;
+ $('fill').style.transform=`translateY(${100-p*100}%)`;
+ $('fill').style.background=`rgb(${HOT[k].map((v,i)=>v+(HOT[k+1][i]-v)*q|0)})`;
+ $('left').textContent=Math.ceil(S.time-S.used);
+}
+function hide(){clearTimeout(missT);missT=0;S.cards.forEach(c=>c.up=false)}
+function flip(i){
+ const c=S.cards[i];if(busy||paused||c.done)return;
+ if(missT){hide()}else if(c.up)return;
+ S.on=true;c.up=true;const up=S.cards.filter(k=>k.up);
+ if(up.length<2){tone(420);say(FACES[c.f][0]);draw();return}
+ S.moves++;
+ if(up[0].f==up[1].f){
+  up.forEach(k=>{k.done=true;k.up=false;const e=els[S.cards.indexOf(k)];e.classList.add('hit');setTimeout(()=>e.classList.remove('hit'),500)});
+  S.used=0;say(FACES[c.f][0]+', a match');
+  if(won()){S.key=[S.set,S.cards.length,S.time].join('-');S.record=!(best[S.key]<=S.moves);if(S.record){best[S.key]=S.moves;save('pairs-best',best)}tone(523,659,784,1047);draw();$('vB').focus({preventScroll:true});return}
+  tone(523,784);
+ }else{tone(420,300);say(FACES[c.f][0]+', no match');missT=setTimeout(()=>{hide();draw()},1000)}
+ draw();
+}
+async function shuffle(){
+ const id=run,ok=()=>id==run;busy=true;hide();draw();tone(330,262,208);say('Time is up. Unmatched pieces shuffled.');
+ const live=S.cards.filter(c=>!c.done),p=live.map(c=>c.pos);
+ for(let i=p.length-1;i>0;i--){const j=Math.random()*i|0;[p[i],p[j]]=[p[j],p[i]]}
+ const go=()=>{live.forEach((c,i)=>c.pos=p[i]);S.shuffles++;S.used=0};
+ if(calm.matches){go();place(true)}
+ else{await wait(280);if(!ok())return;place(false,true);await wait(520);if(!ok())return;go();place();await wait(440);if(!ok())return}
+ /* keep reading and Tab order the same as what is on screen */
+ const f=document.activeElement,o=R(els.length).sort((a,b)=>S.cards[a].pos-S.cards[b].pos);
+ S.cards=o.map(i=>S.cards[i]);els=o.map(i=>els[i]);$('board').classList.add('still');
+ els.forEach((e,i)=>{e.dataset.i=i;$('board').append(e)});$('board').offsetWidth;$('board').classList.remove('still');
+ if(els.includes(f))f.focus({preventScroll:true});
+ busy=false;draw();
+}
+let last=0;
+function tick(t){
+ const d=Math.min(.25,(t-last)/1000);last=t;
+ if(S&&S.on&&!paused&&!busy&&!won()){S.used+=d;S.secs+=d;if(S.used>=S.time){S.used=S.time;bar();shuffle()}else bar()}
+ requestAnimationFrame(tick);
+}
+const setPause=v=>{if(won())return;paused=v;veil()};
+/* ---------- Controls ---------- */
+$('board').onclick=e=>{const b=e.target.closest('.pc');if(b)flip(+b.dataset.i)};
+$('board').onkeydown=e=>{const i=els.indexOf(document.activeElement),d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-grid().c,ArrowDown:grid().c}[e.key];if(i<0||!d)return;e.preventDefault();els[i+d]?.focus()};
+$('pause').onclick=()=>setPause(!paused);
+$('vB').onclick=()=>won()?deal():setPause(false);
+$('fresh').onclick=deal;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S?.on)setPause(true)});
+const radios=(id,name,list,pic)=>$(id).innerHTML=list.map(([v,t])=>`<label><input type="radio" name="${name}" id="${name}-${v}" value="${v}">${pic(v)}<span>${t}</span></label>`).join('');
+radios('oSet','set',[['patterns','Patterns'],['shapes','Shapes'],['both','Both']],v=>`<span class="demo">${{patterns:[0,6,1],shapes:[NP,NP+13,NP+25],both:[4,NP+1,13]}[v].map(face).join('')}</span>`);
+radios('oShape','shape',[['round','Round'],['square','Square'],['hexagon','Hexagon'],['flower','Flower']],v=>`<span class="sw" style="clip-path:${CLIPS[v]}"></span>`);
+let wasPaused=false;
+const pick=n=>document.querySelector(`[name=${n}]:checked`).value;
+function labels(){$('nCount').textContent=`${$('oCount').value} (${$('oCount').value/2} pairs)`;$('nTime').textContent=$('oTime').value+' seconds';
+ $('note').textContent=pick('set')!=S.set||+$('oCount').value!=S.cards.length||+$('oTime').value!=S.time?'Start a new game to use your new choices.':'Piece shape and sound change right away. The rest starts with a new game.'}
+$('open').onclick=()=>{wasPaused=paused;setPause(true);$('set-'+O.set).checked=$('shape-'+O.shape).checked=true;$('oCount').value=O.count;$('oTime').value=O.time;$('oSound').checked=O.sound;labels();$('dlg').showModal()};
+$('dlg').oninput=()=>{O.set=pick('set');O.shape=pick('shape');O.count=+$('oCount').value;O.time=+$('oTime').value;O.sound=$('oSound').checked;save('pairs-options',O);look();labels()};
+const look=()=>document.documentElement.style.setProperty('--clip',CLIPS[O.shape]);
+$('close').onclick=()=>$('dlg').close();
+$('start').onclick=()=>{$('dlg').close('new');deal()};
+$('dlg').onclose=()=>{if($('dlg').returnValue!='new')setPause(wasPaused);$('dlg').returnValue=''};
+const ro=new ResizeObserver(()=>{if(S&&!busy){place(true)}});
+/* ---------- Start, or carry on after the page updates itself ---------- */
+const hot=window.claude?.hot;
+function boot(d){look();if(d?.S?.cards){begin(d.S);hide();if(S.on)setPause(true);draw()}else deal();ro.observe($('board'));requestAnimationFrame(t=>{last=t;tick(t)})}
+hot?.snapshot?.(()=>({S}));
+hot?.ready?hot.ready(boot):boot(hot?.data??{});
+}
+</script></body></html>
